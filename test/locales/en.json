@@ -1,0 +1,42 @@
+{
+  "sensyneHubTitle": "Sensyne Product Hub",
+  "desktopDashboardTitle": "SEND Desktop",
+  "loginPageTitle": "Sensyne Health",
+  "clinicianScanPageHeader": "Scan ID Card",
+  "clinicianScanPageErrorBar": "There is a problem with your account. Please contact your IT admin.",
+  "patientScanPageErrorBar": "The barcode scanned was in a format we didn't recognise.",
+  "deviceActivationPageHeader": "Activate Device",
+  "conflictingWardWarning": "CONFLICTING WARD",
+  "notAdmittedWarning": "EPR LOCATION: NOT ADMITTED",
+  "Temperature": "Temperature",
+  "roomAir": "Room Air",
+  "venturi": "Venturi",
+  "humidified": "Humidified",
+  "highFlow": "High Flow",
+  "rfd": "rfd",
+  "yes": "YES",
+  "timeValidationErrorText": "You can only enter values within the past 4 hours",
+  "temperatureValidationErrorText": "Enter a value between 28 and 45",
+  "heartRateValidationErrorText": "Enter a value between 20 and 220",
+  "bloodPressureValidationErrorText": "Systolic should be between 30 and 300",
+  "respiratoryRateValidationErrorText": "Enter a value between 4 and 60",
+  "o2SaturationValidationErrorText": "Enter a value between 40 and 100",
+  "o2TherapyValidationErrorText": "Enter a value between 0.5 and 60",
+  "locationsPageTitle": "Location List",
+  "locationTypeHospital": "Hospital",
+  "gdm": {
+    "medicationLabel": "Medication",
+    "breakfastLabel": "Breakfast",
+    "lunchLabel": "Lunch",
+    "dinnerLabel": "Evening Meal",
+    "bedtimeLabel": "Before Bed",
+    "changeLog": {
+      "added": "added",
+      "medicationAddedText": "{{role}} {{firstName}} {{lastName}} added {{meal}} medication {{medication}} - {{quantity}}.",
+      "numberOfReadingsAndReadingsPerDayUpdatedText": "{{role}} {{firstName}} {{lastName}} updated number of days per week to take readings to {{daysPerWeek}} and number of readings per day to {{readingsPerDay}}."
+    }
+  },
+  "errors": {
+    "incorrectCredentialError": "Wrong username or password."
+  }
+}

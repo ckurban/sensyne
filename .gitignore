@@ -1,0 +1,26 @@
+# IntelliJ project files
+.idea
+*.iml
+out
+gen
+.DS_Store
+.test
+.env
+.babelrc
+.nvmrc
+
+
+# Dependency directories
+node_modules/
+package-lock.json
+test/reports/errorShots
+test/reports/screenShots/actual
+test/reports/screenShots/diff
+test/reports/screenShots/currentRun
+allure*
+local.log
+test.js
+phantomjs.log
+browserstack.err
+test/config/env/dev/postmanData*
+

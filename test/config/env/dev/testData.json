@@ -1,0 +1,287 @@
+{
+  "api": {
+    "dhosServices": "dhos-services/dhos/v1/",
+    "dhosObservations": "dhos-observations/dhos/v1/",
+    "dhosJanitor": "dhos-janitor/dhos/v1/",
+    "products": {
+      "name": "SEND",
+      "product": "product/",
+      "send": "SEND/",
+      "location": "location",
+      "record": "",
+      "clinician": "clinician",
+      "patient": "patient"
+    },
+    "defaultPassword": "Pass@word1!"
+  },
+  "url": {
+    "baseUrl": "https://dev.sensynehealth.com/",
+    "sendEntry": "send-entry/",
+    "activation": "activation",
+    "send": "send/",
+    "sendBookmarks": "send/bookmarks",
+    "sendPatients": "send/patients",
+    "sendWardList": "send/wards",
+    "locations": "send/locations",
+    "auth0": "http://auth0.com/oauth/grant-type/password-realm&",
+    "sandBox": "https://login-sandbox.sensynehealth.com/oauth/token"
+  },
+  "token": {
+    "realm": "dev-users",
+    "clientId": "jpvbEJUhH3SFgZ6Kfd0E95QLFwP2d3nB"
+  },
+  "users": {
+    "itAdmin": {
+      "username": "maureen.splange@mail.com",
+      "password": "Pass@word1!"
+    },
+    "superClinician": {
+      "username": "Wolrab@mail.com",
+      "password": "Pass@word1!"
+    },
+    "patientManager": {
+      "username": "stan.lee@mail.com",
+      "password": "Pass@word1!"
+    }
+  },
+  "activationCode": "444444444",
+  "sendEntryId": "666666",
+  "sendEntryPatientId": "W1±20154846±9998725281±test±test±12/12/1987±M",
+  "patientName": "test test",
+  "currentTime": "now",
+  "timeShift": 0,
+  "invalidTimeShift": 250,
+  "temperature": "38",
+  "invalidTemperature": "2",
+  "heartRate": "40",
+  "invalidHeartRate": "2",
+  "respiratoryRate": "19",
+  "invalidRespiratoryRate": "3",
+  "o2SaturationPercentage": "88",
+  "invalidO2SaturationPercentage": "39",
+  "bloodPressureDiastolic": "99",
+  "invalidBloodPressureDiastolic": "",
+  "bloodPressureSystolic": "120",
+  "invalidBloodPressureSystolic": "29",
+  "bloodPressurePosture": "lying",
+  "maskType": "highFlow",
+  "maskTypeSecondary": "99",
+  "o2TherapyValue": "1",
+  "invalidO2TherapyValue": "0",
+  "avcpuConsciousness": "Alert",
+  "clinicianConcern": "Unresolved Pain",
+  "refused": [],
+  "oxygenMasks": {
+    "venturi": {
+      "percentages": [
+        {
+          "min": {
+            "valid": "2",
+            "invalid": "1"
+          },
+          "max": {
+            "valid": "15",
+            "invalid": "16"
+          },
+          "percentage": "24",
+          "error": "24%: Enter a value between 2 and 15"
+        },
+        {
+          "min": {
+            "valid": "4",
+            "invalid": "3"
+          },
+          "max": {
+            "valid": "15",
+            "invalid": "16"
+          },
+          "percentage": "28",
+          "error": "28%: Enter a value between 4 and 15"
+        },
+        {
+          "min": {
+            "valid": "8",
+            "invalid": "7"
+          },
+          "max": {
+            "valid": "15",
+            "invalid": "16"
+          },
+          "percentage": "35",
+          "error": "35%: Enter a value between 8 and 15"
+        },
+        {
+          "min": {
+            "valid": "10",
+            "invalid": "9"
+          },
+          "max": {
+            "valid": "15",
+            "invalid": "16"
+          },
+          "percentage": "40",
+          "error": "40%: Enter a value between 10 and 15"
+        },
+        {
+          "min": {
+            "valid": "12",
+            "invalid": "11"
+          },
+          "max": {
+            "valid": "15",
+            "invalid": "16"
+          },
+          "percentage": "60",
+          "error": "60%: Enter a value between 12 and 15"
+        }
+      ]
+    },
+    "humidified": {
+      "percentages": [
+        {
+          "min": {
+            "valid": "5",
+            "invalid": "4"
+          },
+          "max": {
+            "valid": "15",
+            "invalid": "16"
+          },
+          "percentage": "28",
+          "error": "28%: Enter a value between 5 and 15"
+        },
+        {
+          "min": {
+            "valid": "8",
+            "invalid": "7"
+          },
+          "max": {
+            "valid": "15",
+            "invalid": "16"
+          },
+          "percentage": "35",
+          "error": "35%: Enter a value between 8 and 15"
+        },
+        {
+          "min": {
+            "valid": "8",
+            "invalid": "7"
+          },
+          "max": {
+            "valid": "15",
+            "invalid": "16"
+          },
+          "percentage": "40",
+          "error": "40%: Enter a value between 8 and 15"
+        },
+        {
+          "min": {
+            "valid": "8",
+            "invalid": "7"
+          },
+          "max": {
+            "valid": "15",
+            "invalid": "16"
+          },
+          "percentage": "60",
+          "error": "60%: Enter a value between 8 and 15"
+        },
+        {
+          "min": {
+            "valid": "8",
+            "invalid": "7"
+          },
+          "max": {
+            "valid": "15",
+            "invalid": "16"
+          },
+          "percentage": "98",
+          "error": "98%: Enter a value between 8 and 15"
+        }
+      ]
+    },
+    "simple": {
+      "min": {
+        "valid": "0.5",
+        "invalid": "0.4"
+      },
+      "max": {
+        "valid": "15",
+        "invalid": "16"
+      },
+      "percentage": "",
+      "error": "Enter a value between 0.5 and 15"
+    },
+    "nasal": {
+      "min": {
+        "valid": "0.5",
+        "invalid": "0.4"
+      },
+      "max": {
+        "valid": "15",
+        "invalid": "16"
+      },
+      "percentage": "",
+      "error": "Enter a value between 0.5 and 15"
+    },
+    "resv": {
+      "min": {
+        "valid": "0.5",
+        "invalid": "0.4"
+      },
+      "max": {
+        "valid": "15",
+        "invalid": "16"
+      },
+      "percentage": "",
+      "error": "Enter a value between 0.5 and 15"
+    },
+    "cpap": {
+      "min": {
+        "valid": "0.5",
+        "invalid": "0.4"
+      },
+      "max": {
+        "valid": "15",
+        "invalid": "16"
+      },
+      "percentage": "",
+      "error": "Enter a value between 0.5 and 15"
+    },
+    "niv": {
+      "min": {
+        "valid": "0.5",
+        "invalid": "0.4"
+      },
+      "max": {
+        "valid": "15",
+        "invalid": "16"
+      },
+      "percentage": "",
+      "error": "Enter a value between 0.5 and 15"
+    },
+    "highFlow": {
+      "min": {
+        "valid": "0.5",
+        "invalid": "0.4"
+      },
+      "max": {
+        "valid": "60",
+        "invalid": "61"
+      },
+      "percentage": "21",
+      "error": "Enter a value between 0.5 and 60"
+    }
+  },
+  "defaultWaitUntilTimeout": 60000,
+  "defaultPollingTime": 5000,
+  "maximumPaginationTries": 2000,
+  "testUser": {
+    "firstName": "Automated",
+    "lastName": "Testing",
+    "phoneNumber": "07123456770",
+    "nhsSmartcardNumber": "211213",
+    "jobTitle": "Nurse",
+    "openedDate": "2018-01-01"
+  }
+}

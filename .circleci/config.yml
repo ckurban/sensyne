@@ -1,0 +1,43 @@
+version: 2.1
+orbs:
+  azure-acr: circleci/azure-acr@0.1.4
+jobs:
+  build:
+    docker:
+      - image: gcr.io/dhos-stack/circleci-build-image:latest
+        auth:
+          username: _json_key
+          password: ${GOOGLE_AUTH}
+    environment:
+      GCP_PROJECT: dhos-stack
+      GCP_COMPUTE_ZONE: europe-west1-b
+    steps:
+      - checkout
+      - setup_remote_docker:
+          docker_layer_caching: true
+      - run:
+          name: Add build information
+          command: .circleci/record_build_info.sh
+      - run:
+          name: Build image
+          command: docker build -t ${CIRCLE_PROJECT_REPONAME} .
+      - run:
+          name: Push image to GCR
+          command: .circleci/push_gcr.sh
+      - azure-acr/build-and-push-image:
+          checkout: false
+          login-server-name: ${AZURE_LOGIN_SERVER_NAME}
+          registry-name: ${AZURE_REGISTRY_NAME}
+          repo: she/frontend-automated-tests
+          tag: dev,cb-${CIRCLE_BUILD_NUM},$(git log --pretty=format:'%h' -n 1)
+
+workflows:
+  version: 2
+  build_test_deploy:
+    jobs:
+      - build:
+          context: dhos-deploy
+          filters:
+            branches:
+              only:
+                - develop

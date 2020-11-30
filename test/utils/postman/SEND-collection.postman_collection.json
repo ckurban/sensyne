@@ -1,0 +1,3913 @@
+{
+	"info": {
+		"_postman_id": "43929287-c4cc-4b70-aa22-ef96f877c14c",
+		"name": "SEND-collection",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Get System jwt",
+			"item": [
+				{
+					"name": "Get System jwt",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "8d542388-4465-436b-8998-5cfbd5376f8c",
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"System jwt_token\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property(\"jwt\");",
+									"});",
+									"pm.environment.set(\"system_jwt_token\", pm.response.json().jwt);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "maureen.splange@mail.com",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "Pass@word1!",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-janitor-path}}/v1/system/dhos-robot/jwt",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-janitor-path}}",
+								"v1",
+								"system",
+								"dhos-robot",
+								"jwt"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"protocolProfileBehavior": {}
+		},
+		{
+			"name": "get standard clinician",
+			"item": [
+				{
+					"name": "Get standard clinician details",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "24642d91-b5ed-41eb-a459-2bd597e57f19",
+								"exec": [
+									"",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"var jsonData = pm.response.json();",
+									"var send_entry_identifier = jsonData[\"send_entry_identifier\"]",
+									"var firstName = jsonData[\"first_name\"];",
+									"var lastName = jsonData[\"last_name\"];",
+									"pm.environment.set(\"standardClinician_firstName\", firstName);",
+									"pm.environment.set(\"standardClinician_lastName\", lastName);",
+									"pm.environment.set(\"standardClinician_sendEntryId\", send_entry_identifier);",
+									"pm.environment.set(\"send_entry_identifier\", send_entry_identifier);",
+									"pm.environment.set(\"standardClinician_uuid\", jsonData.uuid);",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/clinician?email={{standardClinician_emailAddress}}",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"clinician"
+							],
+							"query": [
+								{
+									"key": "email",
+									"value": "{{standardClinician_emailAddress}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get standard clinician JWT from janitor",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "9b52ece0-60ad-4d22-a121-eac7e2ff566b",
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Standard Clinician jwt_token\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property(\"access_token\");",
+									"});",
+									"",
+									"function parseJwt(token) {",
+									"    var base64Url = token.split('.')[1];",
+									"    var base64 = base64Url.replace('-', '+').replace('_', '/');",
+									"    return JSON.parse(atob(base64));",
+									"}",
+									"",
+									"",
+									"pm.test(\"Standard Clinician JWT should have the right scopes\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var scopes = parseJwt(jsonData.access_token)[\"https://gdm.sensynehealth.com/scope\"].split(\" \")",
+									"    var standardClinician_scopes = [\"read:send_clinician\", \"read:send_encounter\", \"read:send_location\",\"read:send_observation\", \"read:send_patient\", \"read:send_rule\", \"read:send_trustomer\", \"write:send_encounter\", \"write:send_observation\", \"write:send_patient\", \"write:send_terms_agreement\",\"read:send_pdf\", \"read:ward_report\"]",
+									"    ",
+									"    pm.expect(standardClinician_scopes).to.have.members(scopes);",
+									"});",
+									"",
+									"pm.environment.set(\"standardClinician_jwt_token\", pm.response.json().access_token);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{clinicianPassword}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{standardClinician_emailAddress}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-janitor-path}}/v1/clinician/jwt",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-janitor-path}}",
+								"v1",
+								"clinician",
+								"jwt"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Accept terms agreement",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "f000e891-80cb-4cf5-ab8f-2437bfb3a849",
+								"exec": [
+									"pm.test(\"Accept terms agreement Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Accept terms agreement\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    ",
+									"    pm.expect(jsonData).to.have.property(\"product_name\");",
+									"    pm.expect(jsonData[\"product_name\"]).to.eql(\"SEND\");",
+									"});",
+									"console.log(pm.variables.get(\"standardClinician_uuid\"));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{standardClinician_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"product_name\": \"SEND\",\n\t\"version\": 1\n}"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/clinician/{{standardClinician_uuid}}/terms_agreement",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"clinician",
+								"{{standardClinician_uuid}}",
+								"terms_agreement"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Patch clinician",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Postman-Token",
+								"value": "2385144a-0f95-4bbf-8b3c-1249d45861b8"
+							},
+							{
+								"key": "cache-control",
+								"value": "no-cache"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n   \"login_active\": true,\n   \"can_edit_spo2_scale\": true\n}"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/clinician/{{standardClinician_uuid}}?product_name=SEND",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"clinician",
+								"{{standardClinician_uuid}}"
+							],
+							"query": [
+								{
+									"key": "product_name",
+									"value": "SEND"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"protocolProfileBehavior": {}
+		},
+		{
+			"name": "get inactive standard clinician",
+			"item": [
+				{
+					"name": "Get inactive standard clinician details",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "24642d91-b5ed-41eb-a459-2bd597e57f19",
+								"exec": [
+									"",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"var jsonData = pm.response.json();",
+									"var send_entry_identifier = jsonData[\"send_entry_identifier\"]",
+									"var firstName = jsonData[\"first_name\"];",
+									"var lastName = jsonData[\"last_name\"];",
+									"pm.environment.set(\"inactive_standardClinician_firstName\", firstName);",
+									"pm.environment.set(\"inactive_standardClinician_lastName\", lastName);",
+									"pm.environment.set(\"inactive_standardClinician_sendEntryId\", send_entry_identifier);",
+									"pm.environment.set(\"inactive_send_entry_identifier\", send_entry_identifier);",
+									"pm.environment.set(\"inactive_standardClinician_uuid\", jsonData.uuid);",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/clinician?email={{inactive_standardClinician_emailAddress}}",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"clinician"
+							],
+							"query": [
+								{
+									"key": "email",
+									"value": "{{inactive_standardClinician_emailAddress}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Patch clinician",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Postman-Token",
+								"value": "2385144a-0f95-4bbf-8b3c-1249d45861b8"
+							},
+							{
+								"key": "cache-control",
+								"value": "no-cache"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n   \"login_active\": false\n}"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/clinician/{{inactive_standardClinician_uuid}}?product_name=SEND",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"clinician",
+								"{{inactive_standardClinician_uuid}}"
+							],
+							"query": [
+								{
+									"key": "product_name",
+									"value": "SEND"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"protocolProfileBehavior": {}
+		},
+		{
+			"name": "get temporary clinician",
+			"item": [
+				{
+					"name": "Get temporary clinician details",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "24642d91-b5ed-41eb-a459-2bd597e57f19",
+								"exec": [
+									"",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"var jsonData = pm.response.json();",
+									"var send_entry_identifier = jsonData[\"send_entry_identifier\"]",
+									"var email_address = jsonData[\"email_address\"]",
+									"var firstName = jsonData[\"first_name\"];",
+									"var lastName = jsonData[\"last_name\"];",
+									"pm.environment.set(\"temporaryClinician_firstName\", firstName);",
+									"pm.environment.set(\"temporaryClinician_lastName\", lastName);",
+									"pm.environment.set(\"temporaryClinician_sendEntryId\", send_entry_identifier);",
+									"pm.environment.set(\"temporaryClinician_uuid\", jsonData.uuid);",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/clinician?email={{temporaryClinician_emailAddress}}",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"clinician"
+							],
+							"query": [
+								{
+									"key": "email",
+									"value": "{{temporaryClinician_emailAddress}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get temporary clinician JWT from janitor",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "9b52ece0-60ad-4d22-a121-eac7e2ff566b",
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Temporary Clinician jwt_token\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property(\"access_token\");",
+									"});",
+									"",
+									"function parseJwt(token) {",
+									"    var base64Url = token.split('.')[1];",
+									"    var base64 = base64Url.replace('-', '+').replace('_', '/');",
+									"    return JSON.parse(atob(base64));",
+									"}",
+									"",
+									"",
+									"pm.test(\"Temporary Clinician JWT should have the right scopes\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var scopes = parseJwt(jsonData.access_token)[\"https://gdm.sensynehealth.com/scope\"].split(\" \")",
+									"    var standardClinician_scopes = [\"read:send_clinician\", \"read:send_encounter\", \"read:send_location\",\"read:send_observation\", \"read:send_patient\", \"read:send_rule\", \"read:send_trustomer\", \"write:send_encounter\", \"write:send_observation\", \"write:send_patient\", \"write:send_terms_agreement\",\"read:send_pdf\", \"read:ward_report\"]",
+									"    ",
+									"    pm.expect(standardClinician_scopes).to.have.members(scopes);",
+									"});",
+									"",
+									"pm.environment.set(\"temporaryClinician_jwt_token\", pm.response.json().access_token);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{clinicianPassword}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{temporaryClinician_emailAddress}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-janitor-path}}/v1/clinician/jwt",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-janitor-path}}",
+								"v1",
+								"clinician",
+								"jwt"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Accept terms agreement",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "f000e891-80cb-4cf5-ab8f-2437bfb3a849",
+								"exec": [
+									"pm.test(\"Accept terms agreement Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Accept terms agreement\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    ",
+									"    pm.expect(jsonData).to.have.property(\"product_name\");",
+									"    pm.expect(jsonData[\"product_name\"]).to.eql(\"SEND\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{temporaryClinician_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"product_name\": \"SEND\",\n\t\"version\": 1\n}"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/clinician/{{temporaryClinician_uuid}}/terms_agreement",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"clinician",
+								"{{temporaryClinician_uuid}}",
+								"terms_agreement"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Patch clinician",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Postman-Token",
+								"value": "2385144a-0f95-4bbf-8b3c-1249d45861b8"
+							},
+							{
+								"key": "cache-control",
+								"value": "no-cache"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n   \"login_active\": true,\n   \"can_edit_spo2_scale\": false\n}"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/clinician/{{temporaryClinician_uuid}}?product_name=SEND",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"clinician",
+								"{{temporaryClinician_uuid}}"
+							],
+							"query": [
+								{
+									"key": "product_name",
+									"value": "SEND"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"protocolProfileBehavior": {}
+		},
+		{
+			"name": "get inactive temporary clinician",
+			"item": [
+				{
+					"name": "Get inactive temporary clinician details",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "24642d91-b5ed-41eb-a459-2bd597e57f19",
+								"exec": [
+									"",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"var jsonData = pm.response.json();",
+									"var send_entry_identifier = jsonData[\"send_entry_identifier\"]",
+									"var email_address = jsonData[\"email_address\"]",
+									"var firstName = jsonData[\"first_name\"];",
+									"var lastName = jsonData[\"last_name\"];",
+									"pm.environment.set(\"inactive_temporaryClinician_firstName\", firstName);",
+									"pm.environment.set(\"inactive_temporaryClinician_lastName\", lastName);",
+									"pm.environment.set(\"inactive_temporaryClinician_sendEntryId\", send_entry_identifier);",
+									"pm.environment.set(\"inactive_temporaryClinician_uuid\", jsonData.uuid);",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/clinician?email={{inactive_temporaryClinician_emailAddress}}",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"clinician"
+							],
+							"query": [
+								{
+									"key": "email",
+									"value": "{{inactive_temporaryClinician_emailAddress}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Patch clinician",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Postman-Token",
+								"value": "2385144a-0f95-4bbf-8b3c-1249d45861b8"
+							},
+							{
+								"key": "cache-control",
+								"value": "no-cache"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n   \"login_active\": false\n}"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/clinician/{{inactive_temporaryClinician_uuid}}?product_name=SEND",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"clinician",
+								"{{inactive_temporaryClinician_uuid}}"
+							],
+							"query": [
+								{
+									"key": "product_name",
+									"value": "SEND"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"protocolProfileBehavior": {}
+		},
+		{
+			"name": "get administrator",
+			"item": [
+				{
+					"name": "Get administrator details",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "24642d91-b5ed-41eb-a459-2bd597e57f19",
+								"exec": [
+									"",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"var jsonData = pm.response.json();",
+									"var send_entry_identifier = jsonData[\"send_entry_identifier\"]",
+									"var email_address = jsonData[\"email_address\"]",
+									"var firstName = jsonData[\"first_name\"];",
+									"var lastName = jsonData[\"last_name\"];",
+									"pm.environment.set(\"administrator_firstName\", firstName);",
+									"pm.environment.set(\"administrator_lastName\", lastName);",
+									"pm.environment.set(\"administrator_sendEntryId\", send_entry_identifier);",
+									"pm.environment.set(\"administrator_uuid\", jsonData.uuid);",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/clinician?email={{administrator_emailAddress}}",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"clinician"
+							],
+							"query": [
+								{
+									"key": "email",
+									"value": "{{administrator_emailAddress}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get administrator JWT from janitor",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "9b52ece0-60ad-4d22-a121-eac7e2ff566b",
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Administrator jwt_token\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property(\"access_token\");",
+									"});",
+									"",
+									"function parseJwt(token) {",
+									"    var base64Url = token.split('.')[1];",
+									"    var base64 = base64Url.replace('-', '+').replace('_', '/');",
+									"    return JSON.parse(atob(base64));",
+									"}",
+									"",
+									"",
+									"pm.test(\"Administrator JWT should have the right scopes\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var scopes = parseJwt(jsonData.access_token)[\"https://gdm.sensynehealth.com/scope\"].split(\" \")",
+									"    var administrator_scopes = [\"read:send_clinician_all\", \"write:send_device\", \"read:send_device\", \"read:send_location\", \"read:send_trustomer\", \"write:send_location\", \"write:send_clinician_all\", \"write:send_terms_agreement\"]",
+									"    ",
+									"    ",
+									"    pm.expect(administrator_scopes).to.have.members(scopes);",
+									"});",
+									"",
+									"pm.environment.set(\"administrator_jwt_token\", pm.response.json().access_token);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{administrator_emailAddress}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{clinicianPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-janitor-path}}/v1/clinician/jwt",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-janitor-path}}",
+								"v1",
+								"clinician",
+								"jwt"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Accept terms agreement",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "f000e891-80cb-4cf5-ab8f-2437bfb3a849",
+								"exec": [
+									"pm.test(\"Accept terms agreement Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Accept terms agreement\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    ",
+									"    pm.expect(jsonData).to.have.property(\"product_name\");",
+									"    pm.expect(jsonData[\"product_name\"]).to.eql(\"SEND\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{administrator_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"product_name\": \"SEND\",\n\t\"version\": 1\n}"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/clinician/{{administrator_uuid}}/terms_agreement",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"clinician",
+								"{{administrator_uuid}}",
+								"terms_agreement"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Patch clinician",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Postman-Token",
+								"value": "2385144a-0f95-4bbf-8b3c-1249d45861b8"
+							},
+							{
+								"key": "cache-control",
+								"value": "no-cache"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n   \"login_active\": true,\n   \"can_edit_spo2_scale\": true\n}"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/clinician/{{administrator_uuid}}?product_name=SEND",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"clinician",
+								"{{administrator_uuid}}"
+							],
+							"query": [
+								{
+									"key": "product_name",
+									"value": "SEND"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"protocolProfileBehavior": {}
+		},
+		{
+			"name": "get super clinician",
+			"item": [
+				{
+					"name": "Get super clinician details",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "24642d91-b5ed-41eb-a459-2bd597e57f19",
+								"exec": [
+									"",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"var jsonData = pm.response.json();",
+									"var send_entry_identifier = jsonData[\"send_entry_identifier\"]",
+									"var email_address = jsonData[\"email_address\"]",
+									"var firstName = jsonData[\"first_name\"];",
+									"var lastName = jsonData[\"last_name\"];",
+									"pm.environment.set(\"superClinician_firstName\", firstName);",
+									"pm.environment.set(\"superClinician_lastName\", lastName);",
+									"pm.environment.set(\"superClinician_sendEntryId\", send_entry_identifier);",
+									"pm.environment.set(\"superClinician_uuid\", jsonData.uuid);",
+									"pm.environment.set(\"superClinician_emailAddress\", email_address);",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/clinician?email={{superClinician_emailAddress}}",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"clinician"
+							],
+							"query": [
+								{
+									"key": "email",
+									"value": "{{superClinician_emailAddress}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get super clinician JWT from janitor",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "9b52ece0-60ad-4d22-a121-eac7e2ff566b",
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Super Clinician jwt_token\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property(\"access_token\");",
+									"});",
+									"",
+									"function parseJwt(token) {",
+									"    var base64Url = token.split('.')[1];",
+									"    var base64 = base64Url.replace('-', '+').replace('_', '/');",
+									"    return JSON.parse(atob(base64));",
+									"}",
+									"",
+									"",
+									"pm.test(\"Super Clinician JWT should have the right scopes\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var scopes = parseJwt(jsonData.access_token)[\"https://gdm.sensynehealth.com/scope\"].split(\" \");",
+									"    var standardClinician_scopes = [\"read:send_clinician\", \"read:send_encounter\", \"read:send_location\", \"read:send_observation\", \"read:send_patient\", \"read:send_rule\", \"read:send_trustomer\", \"write:send_encounter\", \"write:send_observation\", \"write:send_patient\",\"read:send_clinician_temp\", \"write:send_clinician_temp\", \"write:send_terms_agreement\",\"read:send_pdf\", ",
+									"        \"read:ward_report\"];",
+									"    ",
+									"    pm.expect(standardClinician_scopes).to.have.members(scopes);",
+									"});",
+									"",
+									"pm.environment.set(\"superClinician_jwt_token\", pm.response.json().access_token);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "{{clinicianPassword}}",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "{{superClinician_emailAddress}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-janitor-path}}/v1/clinician/jwt",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-janitor-path}}",
+								"v1",
+								"clinician",
+								"jwt"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Accept terms agreement",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "f000e891-80cb-4cf5-ab8f-2437bfb3a849",
+								"exec": [
+									"pm.test(\"Accept terms agreement Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Accept terms agreement\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    ",
+									"    pm.expect(jsonData).to.have.property(\"product_name\");",
+									"    pm.expect(jsonData[\"product_name\"]).to.eql(\"SEND\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{superClinician_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"product_name\": \"SEND\",\n\t\"version\": 1\n}"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/clinician/{{superClinician_uuid}}/terms_agreement",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"clinician",
+								"{{superClinician_uuid}}",
+								"terms_agreement"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Patch clinician",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Postman-Token",
+								"value": "2385144a-0f95-4bbf-8b3c-1249d45861b8"
+							},
+							{
+								"key": "cache-control",
+								"value": "no-cache"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n   \"login_active\": true,\n   \"can_edit_spo2_scale\": true\n}"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/clinician/{{superClinician_uuid}}?product_name=SEND",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"clinician",
+								"{{superClinician_uuid}}"
+							],
+							"query": [
+								{
+									"key": "product_name",
+									"value": "SEND"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"protocolProfileBehavior": {}
+		},
+		{
+			"name": "get inactive super clinician",
+			"item": [
+				{
+					"name": "Get inactive super clinician details",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "24642d91-b5ed-41eb-a459-2bd597e57f19",
+								"exec": [
+									"",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"var jsonData = pm.response.json();",
+									"var send_entry_identifier = jsonData[\"send_entry_identifier\"]",
+									"var email_address = jsonData[\"email_address\"]",
+									"var firstName = jsonData[\"first_name\"];",
+									"var lastName = jsonData[\"last_name\"];",
+									"pm.environment.set(\"inactive_superClinician_firstName\", firstName);",
+									"pm.environment.set(\"inactive_superClinician_lastName\", lastName);",
+									"pm.environment.set(\"inactive_superClinician_sendEntryId\", send_entry_identifier);",
+									"pm.environment.set(\"inactive_superClinician_uuid\", jsonData.uuid);",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/clinician?email={{inactive_superClinician_emailAddress}}",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"clinician"
+							],
+							"query": [
+								{
+									"key": "email",
+									"value": "{{inactive_superClinician_emailAddress}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Patch clinician",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Postman-Token",
+								"value": "2385144a-0f95-4bbf-8b3c-1249d45861b8"
+							},
+							{
+								"key": "cache-control",
+								"value": "no-cache"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n   \"login_active\": false\n}"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/clinician/{{inactive_superClinician_uuid}}?product_name=SEND",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"clinician",
+								"{{inactive_superClinician_uuid}}"
+							],
+							"query": [
+								{
+									"key": "product_name",
+									"value": "SEND"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"protocolProfileBehavior": {}
+		},
+		{
+			"name": "create patient with single encounter",
+			"item": [
+				{
+					"name": "Create send entry clinician",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "4499669a-dc17-4f77-ad39-42adde923b81",
+								"exec": [
+									"let timeStamp = (+new Date()).toString();",
+									"let send_entry_identifier= timeStamp.substring(4);",
+									"let send_entry_clinician_uuid = timeStamp;",
+									"pm.environment.set(\"send_entry_identifier\", send_entry_identifier);",
+									"pm.environment.set(\"send_entry_clinician_uuid\", send_entry_clinician_uuid);"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"id": "a0f690f2-4cbd-404c-bc19-6d6c7e235142",
+								"exec": [
+									"pm.test(\"Create send entry clinician instance Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"send_entry_identifier\": \"{{send_entry_identifier}}\",\n    \"groups\": [\n        \"SEND Clinician\"\n    ],\n    \"login_active\": true,\n    \"products\": [\n            \"SEND\"\n    ],\n    \"clinician_id\":\"{{send_entry_clinician_uuid}}\"\n}\n"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-activation-auth-path}}/v1/clinician",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-activation-auth-path}}",
+								"v1",
+								"clinician"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create hospital",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "346e6a32-a052-41e9-a4b1-f288c20a73d9",
+								"exec": [
+									"const moment = require('moment');",
+									"let ods_code = moment().valueOf();",
+									"",
+									"pm.environment.set(\"ods_code\", ods_code);",
+									"pm.environment.set(\"unique_id\", _.range(7).map(i => _.sample(\"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")).join(''));",
+									""
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"id": "d8ef4f84-f73f-46d4-8035-ec9397c2b53b",
+								"exec": [
+									"pm.test(\"Create hospital Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Hospital uuid\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property(\"uuid\");",
+									"    pm.expect(jsonData.uuid).not.eql(null);",
+									"    pm.expect(jsonData).to.have.property(\"display_name\");",
+									"    pm.expect(jsonData.display_name).not.eql(null);",
+									"});",
+									"pm.environment.set(\"hospital_uuid\", pm.response.json().uuid);",
+									"pm.environment.set(\"hospital_display_name\", pm.response.json().display_name);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"location_type\": \"22232009\",\n    \"ods_code\": \"{{ods_code}}\",\n    \"display_name\": \"PH{{unique_id}}\",\n    \"active\": true,\n    \"dh_products\": [\n        {\n            \"product_name\": \"SEND\",\n            \"opened_date\": \"2019-01-9\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/location",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"location"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create  location",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "346e6a32-a052-41e9-a4b1-f288c20a73d9",
+								"exec": [
+									"const moment = require('moment');",
+									"let ods_code = moment().valueOf().toString();",
+									"",
+									"pm.environment.set(\"ods_code\", ods_code);",
+									"pm.environment.set(\"unique_id\", _.range(7).map(i => _.sample(\"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")).join(''));"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"id": "d8ef4f84-f73f-46d4-8035-ec9397c2b53b",
+								"exec": [
+									"pm.test(\"Create location Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Location uuid\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property(\"uuid\");",
+									"    pm.expect(jsonData.uuid).not.eql(null);",
+									"});",
+									"pm.environment.set(\"location_uuid\", pm.response.json().uuid);",
+									"pm.environment.set(\"location_display_name\", pm.response.json()[\"display_name\"]);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"location_type\": \"225746001\",\n    \"ods_code\": \"{{ods_code}}\",\n    \"display_name\": \"PW{{unique_id}}\",\n    \"active\": true,\n    \"dh_products\": [\n        {\n            \"product_name\": \"SEND\",\n            \"opened_date\": \"2019-01-9\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/location",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"location"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Patch location \"parent_locations\" relationship",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "346e6a32-a052-41e9-a4b1-f288c20a73d9",
+								"exec": [
+									"",
+									""
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"id": "d8ef4f84-f73f-46d4-8035-ec9397c2b53b",
+								"exec": [
+									"pm.test(\"Patch parent_locations relationship Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Parent loactions relationship\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var hospital_uuid = pm.environment.get(\"hospital_uuid\");",
+									"    pm.expect(jsonData.parents[0].uuid).to.eql(hospital_uuid);",
+									"    pm.expect(jsonData.uuid).not.eql(null);",
+									"});",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"parent_locations\":[\"{{hospital_uuid}}\"]\n }"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/location/{{location_uuid}}",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"location",
+								"{{location_uuid}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create device",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "2555a56c-d80b-4f81-9880-52bcf2bef219",
+								"exec": [
+									"pm.test(\"Create device Status code is 200\", function(){",
+									"    pm.response.to.have.status(200);",
+									"})",
+									"",
+									"pm.test(\"Device uuid\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property(\"uuid\");",
+									"    pm.expect(jsonData.uuid).not.eql(null);",
+									"});",
+									"",
+									"pm.environment.set(\"device_uuid\", pm.response.json().uuid);",
+									""
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "000e4c56-3b53-4d6f-b929-4652d18cf13d",
+								"exec": [
+									"let timeStamp = (+new Date()).toString();",
+									"pm.environment.set(\"unique_id\", timeStamp.slice(6));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"location_id\": \"{{location_uuid}}\",\n    \"description\": \"PMDevice{{unique_id}}\"\n}"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-activation-auth-path}}/v1/device?active=true",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-activation-auth-path}}",
+								"v1",
+								"device"
+							],
+							"query": [
+								{
+									"key": "active",
+									"value": "true"
+								},
+								{
+									"key": "location_id",
+									"value": "",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create device activation",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "2555a56c-d80b-4f81-9880-52bcf2bef219",
+								"exec": [
+									"pm.test(\"Create device Status code is 200\", function(){",
+									"    pm.response.to.have.status(200);",
+									"})",
+									"",
+									"pm.test(\"Device activation code\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property(\"code\");",
+									"    pm.expect(jsonData.code).not.eql(null);",
+									"});",
+									"",
+									"pm.environment.set(\"device_activation\", pm.response.json().code);"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "000e4c56-3b53-4d6f-b929-4652d18cf13d",
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": ""
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-activation-auth-path}}/v1/device/{{device_uuid}}/activation",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-activation-auth-path}}",
+								"v1",
+								"device",
+								"{{device_uuid}}",
+								"activation"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get super clinician Wolrab details",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "24642d91-b5ed-41eb-a459-2bd597e57f19",
+								"exec": [
+									"",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"var jsonData = pm.response.json();",
+									"var send_entry_identifier = jsonData[\"send_entry_identifier\"]",
+									"var email_address = jsonData[\"email_address\"]",
+									"pm.environment.set(\"wolrab_send_entry_identifier\", send_entry_identifier);",
+									"pm.environment.set(\"wolrab_email_address\", email_address);",
+									"pm.environment.set(\"wolrab_password\", \"Pass@word1!\")"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/clinician?email=wolrab@mail.com",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"clinician"
+							],
+							"query": [
+								{
+									"key": "email",
+									"value": "wolrab@mail.com"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get IT admin maureen details",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "24642d91-b5ed-41eb-a459-2bd597e57f19",
+								"exec": [
+									"",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"var jsonData = pm.response.json();",
+									"var send_entry_identifier = jsonData[\"send_entry_identifier\"]",
+									"var email_address = jsonData[\"email_address\"]",
+									"pm.environment.set(\"maureen_send_entry_identifier\", send_entry_identifier);",
+									"pm.environment.set(\"maureen_email_address\", email_address);",
+									"pm.environment.set(\"maureen_password\", \"Pass@word1!\")"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/clinician?email=maureen.splange@mail.com",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"clinician"
+							],
+							"query": [
+								{
+									"key": "email",
+									"value": "maureen.splange@mail.com"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create patient",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "33fbde29-029a-4f1e-98d0-e0b32486e1bd",
+								"exec": [
+									"",
+									"const moment = require('moment');",
+									"let timeStamp = moment().valueOf().toString();",
+									"let unique_id = _.range(7).map(i => _.sample(\"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")).join('');",
+									"",
+									"let firstName = \"PMPAT\";",
+									"let lastName = `PA${unique_id}`;",
+									"let hospital_number = timeStamp.slice(1);",
+									"let nhs_number = timeStamp.slice(3);",
+									"function randomDate(start, end) {",
+									"  var date = new Date(+start + Math.random() * (end - start));",
+									"  return date;",
+									"}",
+									"var date1 = new Date(1970,01,01);",
+									"var date2 = new Date(1998,01,01);",
+									"var date = randomDate(date1,date2);",
+									"var dob = date.getFullYear() +'-'+(date.getMonth() + 1)+'-'+date.getDate();",
+									"",
+									"var location_uuid = pm.environment.get(\"location_uuid\");",
+									"var patientBarcode = `${location_uuid}±${hospital_number}±${nhs_number}±mist±tdwst±12/12/1987±M`;",
+									"var mismatchedWard_patientBarcode = `W1±${hospital_number}±${nhs_number}±mist±tdwst±12/12/1987±M`;",
+									"var malformed_patientBarcode = `${location_uuid}_${hospital_number}_${nhs_number}_mist_tdwst_12/12/1987_M`;",
+									"let nonExisting_pfirstName = \"PMPAT\";",
+									"let nonExisting_plastName = `PA${unique_id.reverse()}`;",
+									"var nonExisting_patientBarcode = `W1±${timeStamp.reverse().slice(1)}±${timeStamp.reverse().toString().slice(3)}±${nonExisting_plastName}±${nonExisting_pfirstName}±12/12/1987±M`;",
+									"",
+									"pm.environment.set(\"ods_code\", timeStamp);",
+									"pm.environment.set(\"unique_id\", unique_id);",
+									"pm.environment.set(\"patient_firstName\", firstName);",
+									"pm.environment.set(\"patient_lastName\", lastName);",
+									"pm.environment.set(\"patient_hospitalNumber\", hospital_number);",
+									"pm.environment.set(\"patient_nhsNumber\", nhs_number);",
+									"pm.environment.set(\"dob\", dob);",
+									"pm.environment.set(\"patientBarcode\", patientBarcode);",
+									"pm.environment.set(\"malformed_patientBarcode\", malformed_patientBarcode);",
+									"pm.environment.set(\"mismatchedWard_patientBarcode\", mismatchedWard_patientBarcode);",
+									"pm.environment.set(\"patientFullName\", `${firstName} ${lastName}`);",
+									"pm.environment.set(\"nonExisting_patientBarcode\", nonExisting_patientBarcode);",
+									"pm.environment.set(\"nonExisting_patientFullName\", `${nonExisting_pfirstName} ${nonExisting_plastName}`);"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"id": "1d9aacaa-84f8-451f-b47b-06d06348c8c5",
+								"exec": [
+									"pm.test(\"Create patient Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Patient uuid\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property(\"uuid\");",
+									"    pm.expect(jsonData.uuid).not.eql(null);",
+									"});",
+									"",
+									"",
+									"pm.environment.set(\"patient_uuid\", pm.response.json().uuid);",
+									"pm.environment.set(\"patient_hospitalNumber\", pm.response.json().hospital_number);",
+									"pm.environment.set(\"patient_record_uuid\", pm.response.json().record.uuid);",
+									"pm.environment.set(\"dh_product_uuid\", pm.response.json().dh_products[0].uuid);",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"first_name\": \"{{patient_firstName}}\",\n    \"last_name\": \"{{patient_lastName}}\",\n    \"hospital_number\": \"{{patient_hospitalNumber}}\",\n    \"allowed_to_text\": false,\n    \"record\": {},\n    \"dob\":\"{{dob}}\",\n    \"nhs_number\": \"{{patient_nhsNumber}}\",\n    \"dh_products\": [\n        {\n            \"product_name\": \"SEND\",\n            \"opened_date\": \"2019-01-9\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/patient?type=SEND&product_name=SEND",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"patient"
+							],
+							"query": [
+								{
+									"key": "type",
+									"value": "SEND"
+								},
+								{
+									"key": "product_name",
+									"value": "SEND"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create new encounter",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "7e934af4-32ed-48b1-aa1b-9758bff10a59",
+								"exec": [
+									"var date = new Date().toISOString();",
+									"pm.environment.set(\"admitted_at\", date);"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"id": "53ac5373-7451-43f5-9d56-2b27f87fa5ec",
+								"exec": [
+									"pm.test(\"Create encounter for a patient Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Encounter uuid\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property(\"uuid\");",
+									"    pm.expect(jsonData.uuid).not.eql(null);",
+									"});",
+									"",
+									"pm.environment.set(\"encounter_uuid\", pm.response.json().uuid);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"encounter_type\": \"INPATIENT\",\n    \"admitted_at\": \"{{admitted_at}}\",\n    \"location_uuid\": \"{{location_uuid}}\",\n    \"patient_record_uuid\": \"{{patient_record_uuid}}\",\n    \"dh_product_uuid\": \"{{dh_product_uuid}}\",\n    \"score_system\": \"news2\"\n}\n"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-encounters-path}}/v1/encounter",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-encounters-path}}",
+								"v1",
+								"encounter"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add observation set",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "7e934af4-32ed-48b1-aa1b-9758bff10a59",
+								"exec": [
+									"var date = new Date().toISOString();",
+									"pm.environment.set(\"record_time\", date);"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"id": "53ac5373-7451-43f5-9d56-2b27f87fa5ec",
+								"exec": [
+									"pm.test(\"Add observation set code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Observation set uuid\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property(\"uuid\");",
+									"    pm.expect(jsonData.uuid).not.eql(null);",
+									"",
+									"});",
+									"",
+									"pm.test(\"Observation set spo2 scale should default to 1\", function(){",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property(\"spo2_scale_has_changed\");",
+									"    pm.expect(jsonData).to.have.property(\"spo2_scale\");",
+									"    pm.expect(jsonData[\"spo2_scale_has_changed\"]).to.eql(false);",
+									"    pm.expect(jsonData[\"spo2_scale\"]).to.eql(1);",
+									"})",
+									"",
+									"pm.environment.set(\"observation_set_uuid\", pm.response.json().uuid);",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"encounter_id\": \"{{encounter_uuid}}\",\n    \"record_time\": \"{{record_time}}\",\n    \"score_system\": \"news2\",\n    \"observations\": [\n        {\n        \t\"observation_type\": \"temperature\",\n        \t\"patient_refused\": false,\n        \t\"observation_unit\": \"celsius\",\n        \t\"observation_value\": 38,\n        \t\"measured_time\": \"{{record_time}}\"\n        \t\n        }\n    ]\n}\n"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-observations-path}}/v1/observation_set",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-observations-path}}",
+								"v1",
+								"observation_set"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"protocolProfileBehavior": {}
+		},
+		{
+			"name": "create patient with multiple encounters",
+			"item": [
+				{
+					"name": "Create multiple encounters hospital",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "346e6a32-a052-41e9-a4b1-f288c20a73d9",
+								"exec": [
+									"const moment = require('moment');",
+									"let ods_code = moment().valueOf().toString();",
+									"",
+									"pm.environment.set(\"multiple_encounters_ods_code\", ods_code);",
+									"pm.environment.set(\"multiple_encounters_unique_id\", ods_code.slice(6));"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"id": "d8ef4f84-f73f-46d4-8035-ec9397c2b53b",
+								"exec": [
+									"pm.test(\"Create hospital Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Hospital uuid\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property(\"uuid\");",
+									"    pm.expect(jsonData.uuid).not.eql(null);",
+									"    pm.expect(jsonData).to.have.property(\"display_name\");",
+									"    pm.expect(jsonData.display_name).not.eql(null);",
+									"});",
+									"pm.environment.set(\"multiple_encounters_hospital_uuid\", pm.response.json().uuid);",
+									"pm.environment.set(\"multiple_encounters_hospital_display_name\", pm.response.json().display_name);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"location_type\": \"22232009\",\n    \"ods_code\": \"{{multiple_encounters_ods_code}}\",\n    \"display_name\": \"PH{{multiple_encounters_unique_id}}\",\n    \"active\": true,\n    \"dh_products\": [\n        {\n            \"product_name\": \"SEND\",\n            \"opened_date\": \"2019-01-9\"\n        }\n    ]\n            }"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/location",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"location"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create multiple encounters location",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "346e6a32-a052-41e9-a4b1-f288c20a73d9",
+								"exec": [
+									"const moment = require('moment');",
+									"let ods_code = moment().valueOf().toString();",
+									"",
+									"pm.environment.set(\"multiple_encounters_ods_code\", ods_code);",
+									"pm.environment.set(\"multiple_encounters_unique_id\", ods_code.slice(6));",
+									"",
+									""
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"id": "d8ef4f84-f73f-46d4-8035-ec9397c2b53b",
+								"exec": [
+									"pm.test(\"Create location Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Location uuid\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property(\"uuid\");",
+									"    pm.expect(jsonData.uuid).not.eql(null);",
+									"});",
+									"pm.environment.set(\"multiple_encounters_location_uuid\", pm.response.json().uuid);",
+									"pm.environment.set(\"multiple_encounters_location_display_name\", pm.response.json()[\"display_name\"]);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"location_type\": \"225746001\",\n    \"ods_code\": \"{{multiple_encounters_ods_code}}\",\n    \"display_name\": \"PW{{multiple_encounters_unique_id}}\",\n    \"active\": true,\n    \"dh_products\": [\n        {\n            \"product_name\": \"SEND\",\n            \"opened_date\": \"2019-01-9\"\n        }\n    ]\n }"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/location",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"location"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Patch \"parent_locations\" relationship for multiple encounters location",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "346e6a32-a052-41e9-a4b1-f288c20a73d9",
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"id": "d8ef4f84-f73f-46d4-8035-ec9397c2b53b",
+								"exec": [
+									"pm.test(\"Patch parent_locations relationship Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Parent loactions relationship\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var hospital_uuid = pm.environment.get(\"multiple_encounters_hospital_uuid\");",
+									"    pm.expect(jsonData.parents[0].uuid).to.eql(hospital_uuid);",
+									"    pm.expect(jsonData.uuid).not.eql(null);",
+									"});",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"parent_locations\":[\"{{multiple_encounters_hospital_uuid}}\"]\n}"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/location/{{multiple_encounters_location_uuid}}",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"location",
+								"{{multiple_encounters_location_uuid}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create multiple encounters device",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "2555a56c-d80b-4f81-9880-52bcf2bef219",
+								"exec": [
+									"pm.test(\"Create device Status code is 200\", function(){",
+									"    pm.response.to.have.status(200);",
+									"})",
+									"",
+									"pm.test(\"Device uuid\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property(\"uuid\");",
+									"    pm.expect(jsonData.uuid).not.eql(null);",
+									"});",
+									"",
+									"pm.environment.set(\"multiple_encounters_device_uuid\", pm.response.json().uuid);",
+									""
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "000e4c56-3b53-4d6f-b929-4652d18cf13d",
+								"exec": [
+									"const moment = require('moment');",
+									"let timeStamp = moment().valueOf().toString();",
+									"pm.environment.set(\"multiple_encounters_unique_id\", timeStamp.slice(6));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"location_id\": \"{{multiple_encounters_location_uuid}}\",\n    \"description\": \"PMDevice{{multiple_encounters_unique_id}}\"\n}"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-activation-auth-path}}/v1/device?active=true",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-activation-auth-path}}",
+								"v1",
+								"device"
+							],
+							"query": [
+								{
+									"key": "active",
+									"value": "true"
+								},
+								{
+									"key": "location_id",
+									"value": "",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create multiple encounters device activation",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "2555a56c-d80b-4f81-9880-52bcf2bef219",
+								"exec": [
+									"pm.test(\"Create device Status code is 200\", function(){",
+									"    pm.response.to.have.status(200);",
+									"})",
+									"",
+									"pm.test(\"Device activation code\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property(\"code\");",
+									"    pm.expect(jsonData.code).not.eql(null);",
+									"});",
+									"",
+									"pm.environment.set(\"multiple_encounters_device_activation\", pm.response.json().code);"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "000e4c56-3b53-4d6f-b929-4652d18cf13d",
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": ""
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-activation-auth-path}}/v1/device/{{multiple_encounters_device_uuid}}/activation",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-activation-auth-path}}",
+								"v1",
+								"device",
+								"{{multiple_encounters_device_uuid}}",
+								"activation"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create patient with multiple encounters",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "33fbde29-029a-4f1e-98d0-e0b32486e1bd",
+								"exec": [
+									"const moment = require('moment');",
+									"let timeStamp = moment().valueOf().toString();",
+									"let unique_id = timeStamp.slice(6);",
+									"",
+									"let firstName = \"PMPAT\";",
+									"let lastName = `PA${unique_id}`;",
+									"let hospital_number = timeStamp.slice(1);",
+									"let nhs_number = timeStamp.slice(3);",
+									"function randomDate(start, end) {",
+									"  var date = new Date(+start + Math.random() * (end - start));",
+									"  return date;",
+									"}",
+									"var date1 = new Date(1970,01,01);",
+									"var date2 = new Date(1998,01,01);",
+									"var date = randomDate(date1,date2);",
+									"var dob = date.getFullYear() +'-'+(date.getMonth() + 1)+'-'+date.getDate();",
+									"",
+									"var location_uuid = pm.environment.get(\"multiple_encounters_location_uuid\");",
+									"var patientBarcode = `${location_uuid}±${hospital_number}±${nhs_number}±mist±tdwst±12/12/1987±M`;",
+									"pm.environment.set(\"multiple_encounters_patient_firstName\", firstName);",
+									"pm.environment.set(\"multiple_encounters_patient_lastName\", lastName);",
+									"pm.environment.set(\"multiple_encounters_patient_hospitalNumber\", hospital_number);",
+									"pm.environment.set(\"multiple_encounters_patient_nhsNumber\", nhs_number);",
+									"pm.environment.set(\"multiple_encounters_dob\", dob);",
+									"pm.environment.set(\"multiple_encounters_patientBarcode\", patientBarcode);",
+									"pm.environment.set(\"multiple_encounters_patientFullName\", `${firstName} ${lastName}`);",
+									""
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"id": "1d9aacaa-84f8-451f-b47b-06d06348c8c5",
+								"exec": [
+									"pm.test(\"Create patient Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Patient uuid\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property(\"uuid\");",
+									"    pm.expect(jsonData.uuid).not.eql(null);",
+									"});",
+									"",
+									"",
+									"pm.environment.set(\"multiple_encounters_patient_uuid\", pm.response.json().uuid);",
+									"pm.environment.set(\"multiple_encounters_patient_hospitalNumber\", pm.response.json().hospital_number);",
+									"pm.environment.set(\"multiple_encounters_patient_record_uuid\", pm.response.json().record.uuid);",
+									"pm.environment.set(\"multiple_encounters_dh_product_uuid\", pm.response.json().dh_products[0].uuid);",
+									"",
+									"// keep track of encounters created",
+									"pm.environment.set(\"multiple_encounters_list\", \"[]\");",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"first_name\": \"{{multiple_encounters_patient_firstName}}\",\n    \"last_name\": \"{{multiple_encounters_patient_lastName}}\",\n    \"hospital_number\": \"{{multiple_encounters_patient_hospitalNumber}}\",\n    \"allowed_to_text\": false,\n    \"record\": {},\n    \"dob\":\"{{multiple_encounters_dob}}\",\n    \"nhs_number\": \"{{multiple_encounters_patient_nhsNumber}}\",\n    \"dh_products\": [\n        {\n            \"product_name\": \"SEND\",\n            \"opened_date\": \"2019-01-9\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/patient?type=SEND&product_name=SEND",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"patient"
+							],
+							"query": [
+								{
+									"key": "type",
+									"value": "SEND"
+								},
+								{
+									"key": "product_name",
+									"value": "SEND"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create epr encounter 2wks ago",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "7e934af4-32ed-48b1-aa1b-9758bff10a59",
+								"exec": [
+									"const moment = require('moment');",
+									"pm.environment.set(\"multiple_encounters_admitted_at\", moment().subtract(2, 'weeks').toISOString());"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"id": "53ac5373-7451-43f5-9d56-2b27f87fa5ec",
+								"exec": [
+									"pm.test(\"Create encounter for a patient Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"var jsonData = pm.response.json();",
+									"pm.test(\"Encounter uuid\", function () {",
+									"    pm.expect(jsonData).to.have.property(\"uuid\");",
+									"    pm.expect(jsonData.uuid).not.eql(null);",
+									"});",
+									"",
+									"// append this encounter to to list of created encounters",
+									"var current = JSON.parse(pm.environment.get(\"multiple_encounters_list\"));",
+									"pm.environment.set(\"multiple_encounters_list\", JSON.stringify(current.concat([",
+									"    {",
+									"        uuid: jsonData.uuid,",
+									"        open: true",
+									"    }",
+									"])));",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"encounter_type\": \"INPATIENT\",\n    \"admitted_at\": \"{{multiple_encounters_admitted_at}}\",\n    \"location_uuid\": \"{{multiple_encounters_location_uuid}}\",\n    \"patient_record_uuid\": \"{{multiple_encounters_patient_record_uuid}}\",\n    \"dh_product_uuid\": \"{{multiple_encounters_dh_product_uuid}}\",\n    \"epr_encounter_id\": \"{{$randomUUID}}\",\n    \"score_system\": \"news2\"\n}\n"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-encounters-path}}/v1/encounter",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-encounters-path}}",
+								"v1",
+								"encounter"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add observation set to 2wks ago",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "7e934af4-32ed-48b1-aa1b-9758bff10a59",
+								"exec": [
+									"const moment = require('moment');",
+									"",
+									"// adding a few random minutes to make record_time \"fit in\" with the encounter",
+									"const date = moment(pm.environment.get(\"multiple_encounters_admitted_at\")).add(Math.floor(1 + (Math.random() * 15)), 'minutes');",
+									"pm.environment.set(\"multiple_encounters_record_time\", date.toISOString());",
+									"",
+									"// this request needs to be executed against the last encounter",
+									"var encounters = JSON.parse(pm.environment.get(\"multiple_encounters_list\"));",
+									"pm.environment.set(\"multiple_encounters_encounter_uuid\", encounters[encounters.length-1].uuid);",
+									""
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"id": "53ac5373-7451-43f5-9d56-2b27f87fa5ec",
+								"exec": [
+									"pm.test(\"Add observation set code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Observation set uuid\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property(\"uuid\");",
+									"    pm.expect(jsonData.uuid).not.eql(null);",
+									"",
+									"});",
+									"",
+									"pm.test(\"Observation set spo2 scale should default to 1\", function(){",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property(\"spo2_scale_has_changed\");",
+									"    pm.expect(jsonData).to.have.property(\"spo2_scale\");",
+									"    pm.expect(jsonData[\"spo2_scale_has_changed\"]).to.eql(false);",
+									"    pm.expect(jsonData[\"spo2_scale\"]).to.eql(1);",
+									"})",
+									"",
+									"pm.environment.set(\"multiple_encounters_observation_set_uuid\", pm.response.json().uuid);",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"encounter_id\": \"{{multiple_encounters_encounter_uuid}}\",\n    \"record_time\": \"{{multiple_encounters_record_time}}\",\n    \"score_system\": \"news2\",\n    \"observations\": [\n        {\n        \t\"observation_type\": \"temperature\",\n        \t\"patient_refused\": false,\n        \t\"observation_unit\": \"celsius\",\n        \t\"observation_value\": 38,\n        \t\"measured_time\": \"{{multiple_encounters_record_time}}\"\n        },\n        {\n\t\t\t\"observation_type\": \"respiratory_rate\",\n\t\t\t\"patient_refused\": false,\n\t\t\t\"observation_unit\": \"/min\",\n\t\t\t\"observation_value\": 32,\n\t\t\t\"measured_time\": \"{{multiple_encounters_record_time}}\"\n        }\n    ]\n}\n"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-observations-path}}/v1/observation_set",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-observations-path}}",
+								"v1",
+								"observation_set"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Close encounter 2wks ago",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "7e934af4-32ed-48b1-aa1b-9758bff10a59",
+								"exec": [
+									"const moment = require('moment');",
+									"",
+									"// adding a few random minutes to make record_time \"fit in\" with the encounter",
+									"const date = moment(pm.environment.get(\"multiple_encounters_admitted_at\")).add(1, 'days');",
+									"pm.environment.set(\"multiple_encounters_discharged_at\", date);",
+									"",
+									"// this request needs to be executed against the last encounter",
+									"var encounters = JSON.parse(pm.environment.get(\"multiple_encounters_list\"));",
+									"pm.environment.set(\"multiple_encounters_encounter_uuid\", encounters[encounters.length-1].uuid);"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"id": "53ac5373-7451-43f5-9d56-2b27f87fa5ec",
+								"exec": [
+									"pm.test(\"Update discharged_at status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Update discharged_at value is upodated\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var encounter_uuid = pm.variables.get(\"multiple_encounters_discharged_at\");",
+									"    pm.expect(jsonData[\"discharged_at\"]).to.equal(encounter_uuid)",
+									"});",
+									"",
+									"// update encounter list to mark this encounter as closed",
+									"var encounters = JSON.parse(pm.environment.get(\"multiple_encounters_list\"));",
+									"var index = encounters.findIndex(e => e.uuid === pm.environment.get(\"multiple_encounters_encounter_uuid\"));",
+									"if (index > -1) {",
+									"    encounters[index].open = false;",
+									"    pm.environment.set(\"multiple_encounters_list\", JSON.stringify(encounters));",
+									"}",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"discharged_at\": \"{{multiple_encounters_discharged_at}}\"\n}\n"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-encounters-path}}/v1/encounter/{{multiple_encounters_encounter_uuid}}",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-encounters-path}}",
+								"v1",
+								"encounter",
+								"{{multiple_encounters_encounter_uuid}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create epr encounter 1wk ago",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "7e934af4-32ed-48b1-aa1b-9758bff10a59",
+								"exec": [
+									"const moment = require('moment');",
+									"const date = moment().subtract(1, 'weeks');",
+									"",
+									"pm.environment.set(\"multiple_encounters_admitted_at\", date.toISOString());"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"id": "53ac5373-7451-43f5-9d56-2b27f87fa5ec",
+								"exec": [
+									"pm.test(\"Create encounter for a patient Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"var jsonData = pm.response.json();",
+									"pm.test(\"Encounter uuid\", function () {",
+									"    pm.expect(jsonData).to.have.property(\"uuid\");",
+									"    pm.expect(jsonData.uuid).not.eql(null);",
+									"});",
+									"",
+									"// append this encounter to to list of created encounters",
+									"var current = JSON.parse(pm.environment.get(\"multiple_encounters_list\"));",
+									"pm.environment.set(\"multiple_encounters_list\", JSON.stringify(current.concat([",
+									"    {",
+									"        uuid: jsonData.uuid,",
+									"        open: true",
+									"    }",
+									"])));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"encounter_type\": \"INPATIENT\",\n    \"admitted_at\": \"{{multiple_encounters_admitted_at}}\",\n    \"location_uuid\": \"{{multiple_encounters_location_uuid}}\",\n    \"patient_record_uuid\": \"{{multiple_encounters_patient_record_uuid}}\",\n    \"dh_product_uuid\": \"{{multiple_encounters_dh_product_uuid}}\",\n    \"epr_encounter_id\": \"{{$randomUUID}}\",\n    \"score_system\": \"news2\"\n}\n"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-encounters-path}}/v1/encounter",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-encounters-path}}",
+								"v1",
+								"encounter"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create epr encounter 1day ago",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "7e934af4-32ed-48b1-aa1b-9758bff10a59",
+								"exec": [
+									"const moment = require('moment');",
+									"const date = moment().subtract(1, 'days');",
+									"",
+									"pm.environment.set(\"multiple_encounters_admitted_at\", date.toISOString());"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"id": "53ac5373-7451-43f5-9d56-2b27f87fa5ec",
+								"exec": [
+									"pm.test(\"Create encounter for a patient Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"var jsonData = pm.response.json();",
+									"pm.test(\"Encounter uuid\", function () {",
+									"    pm.expect(jsonData).to.have.property(\"uuid\");",
+									"    pm.expect(jsonData.uuid).not.eql(null);",
+									"});",
+									"",
+									"// append this encounter to to list of created encounters",
+									"var current = JSON.parse(pm.environment.get(\"multiple_encounters_list\"));",
+									"pm.environment.set(\"multiple_encounters_list\", JSON.stringify(current.concat([",
+									"    {",
+									"        uuid: jsonData.uuid,",
+									"        open: true",
+									"    }",
+									"])));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"encounter_type\": \"INPATIENT\",\n    \"admitted_at\": \"{{multiple_encounters_admitted_at}}\",\n    \"location_uuid\": \"{{multiple_encounters_location_uuid}}\",\n    \"patient_record_uuid\": \"{{multiple_encounters_patient_record_uuid}}\",\n    \"dh_product_uuid\": \"{{multiple_encounters_dh_product_uuid}}\",\n    \"epr_encounter_id\": \"{{$randomUUID}}\",\n    \"score_system\": \"news2\"\n}\n"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-encounters-path}}/v1/encounter",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-encounters-path}}",
+								"v1",
+								"encounter"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create current epr encounter",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "7e934af4-32ed-48b1-aa1b-9758bff10a59",
+								"exec": [
+									"const moment = require('moment');",
+									"pm.environment.set(\"multiple_encounters_admitted_at\", moment().toISOString());",
+									""
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"id": "53ac5373-7451-43f5-9d56-2b27f87fa5ec",
+								"exec": [
+									"pm.test(\"Create encounter for a patient Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"var jsonData = pm.response.json();",
+									"pm.test(\"Encounter uuid\", function () {",
+									"    pm.expect(jsonData).to.have.property(\"uuid\");",
+									"    pm.expect(jsonData.uuid).not.eql(null);",
+									"});",
+									"",
+									"// append this encounter to to list of created encounters",
+									"var current = JSON.parse(pm.environment.get(\"multiple_encounters_list\"));",
+									"pm.environment.set(\"multiple_encounters_list\", JSON.stringify(current.concat([",
+									"    {",
+									"        uuid: jsonData.uuid,",
+									"        open: true",
+									"    }",
+									"])));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"encounter_type\": \"INPATIENT\",\n    \"admitted_at\": \"{{multiple_encounters_admitted_at}}\",\n    \"location_uuid\": \"{{multiple_encounters_location_uuid}}\",\n    \"patient_record_uuid\": \"{{multiple_encounters_patient_record_uuid}}\",\n    \"dh_product_uuid\": \"{{multiple_encounters_dh_product_uuid}}\",\n    \"epr_encounter_id\": \"{{$randomUUID}}\",\n    \"score_system\": \"news2\"\n}\n"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-encounters-path}}/v1/encounter",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-encounters-path}}",
+								"v1",
+								"encounter"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add observation set to current encounter",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "7e934af4-32ed-48b1-aa1b-9758bff10a59",
+								"exec": [
+									"const moment = require('moment');",
+									"const date = moment().toISOString();",
+									"pm.environment.set(\"multiple_encounters_record_time\", date);",
+									"",
+									"// this request needs to be executed against the last encounter",
+									"var encounters = JSON.parse(pm.environment.get(\"multiple_encounters_list\"));",
+									"pm.environment.set(\"multiple_encounters_encounter_uuid\", encounters[encounters.length-1].uuid);"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"id": "53ac5373-7451-43f5-9d56-2b27f87fa5ec",
+								"exec": [
+									"pm.test(\"Add observation set code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Observation set uuid\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property(\"uuid\");",
+									"    pm.expect(jsonData.uuid).not.eql(null);",
+									"",
+									"});",
+									"",
+									"pm.test(\"Observation set spo2 scale should default to 1\", function(){",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property(\"spo2_scale_has_changed\");",
+									"    pm.expect(jsonData).to.have.property(\"spo2_scale\");",
+									"    pm.expect(jsonData[\"spo2_scale_has_changed\"]).to.eql(false);",
+									"    pm.expect(jsonData[\"spo2_scale\"]).to.eql(1);",
+									"})",
+									"",
+									"pm.environment.set(\"multiple_encounters_observation_set_uuid\", pm.response.json().uuid);",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"encounter_id\": \"{{multiple_encounters_encounter_uuid}}\",\n    \"record_time\": \"{{multiple_encounters_record_time}}\",\n    \"score_system\": \"news2\",\n    \"observations\": [\n        {\n        \t\"observation_type\": \"temperature\",\n        \t\"patient_refused\": false,\n        \t\"observation_unit\": \"celsius\",\n        \t\"observation_value\": 38,\n        \t\"measured_time\": \"{{multiple_encounters_record_time}}\"\n        },\n        {\n        \t\"observation_type\": \"systolic_blood_pressure\",\n    \t\t\"observation_unit\": \"mmHg\",\n    \t\t\"observation_value\": 140,\n    \t\t\"patient_refused\": false,\n    \t\t\"measured_time\": \"{{multiple_encounters_record_time}}\"\n        },\n        {\n        \t\"observation_type\": \"diastolic_blood_pressure\",\n    \t\t\"observation_unit\": \"mmHg\",\n    \t\t\"observation_value\": 90,\n    \t\t\"patient_refused\": false,\n    \t\t\"measured_time\": \"{{multiple_encounters_record_time}}\"\n        },\n        {\n        \t\"observation_type\": \"heart_rate\",\n    \t\t\"observation_unit\": \"bpm\",\n    \t\t\"observation_value\": 85,\n    \t\t\"patient_refused\": false,\n    \t\t\"measured_time\": \"{{multiple_encounters_record_time}}\"\n        },\n        {\n\t\t\t\"observation_type\": \"respiratory_rate\",\n\t\t\t\"patient_refused\": false,\n\t\t\t\"observation_unit\": \"/min\",\n\t\t\t\"observation_value\": 32,\n\t\t\t\"measured_time\": \"{{multiple_encounters_record_time}}\"\n        },\n        {\n        \t\"observation_type\": \"spo2\",\n    \t\t\"observation_unit\": \"percentage\",\n    \t\t\"observation_value\": 90,\n    \t\t\"patient_refused\": false,\n    \t\t\"measured_time\": \"{{multiple_encounters_record_time}}\"\n        },\n        {\n        \t\"observation_type\": \"o2_therapy_status\",\n    \t\t\"observation_unit\": \"\",\n    \t\t\"observation_value\": 0,\n    \t\t\"patient_refused\": false,\n    \t\t\"measured_time\": \"{{multiple_encounters_record_time}}\",\n    \t\t\"observation_metadata\": {\n\t\t\t\t\"gcs_eyes\": null,\n        \t\t\"gcs_motor\": null,\n\t\t\t\t\"gcs_verbal\": null,\n\t\t\t\t\"mask\": \"Room Air\",\n\t\t\t\t\"mask_percent\": null,\n\t\t\t\t\"patient_position\": null\n    \t\t}\n        },\n        {\n        \t\"observation_type\": \"consciousness_acvpu\",\n    \t\t\"observation_unit\": null,\n    \t\t\"observation_value\": null,\n    \t\t\"observation_string\": \"Alert\",\n    \t\t\"patient_refused\": false,\n    \t\t\"measured_time\": \"{{multiple_encounters_record_time}}\"\n        }\n    ]\n}\n"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-observations-path}}/v1/observation_set",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-observations-path}}",
+								"v1",
+								"observation_set"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Close empty encounter 1wk ago",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "7e934af4-32ed-48b1-aa1b-9758bff10a59",
+								"exec": [
+									"const moment = require('moment');",
+									"const date = moment(pm.environment.get(\"multiple_encounters_admitted_at\")).subtract(1, 'weeks');",
+									"",
+									"pm.environment.set(\"multiple_encounters_discharged_at\", date.toISOString());",
+									"",
+									"// for this request it isn't sufficient to simply use multiple_encounters_encounter_uuid because it doesn't need to",
+									"// close last open encounter but the 2nd one in the list",
+									"var encounters = JSON.parse(pm.environment.get(\"multiple_encounters_list\"));",
+									"pm.environment.set(\"multiple_encounters_encounter_uuid\", encounters[1].uuid);"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"id": "53ac5373-7451-43f5-9d56-2b27f87fa5ec",
+								"exec": [
+									"pm.test(\"Update discharged_at status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Update discharged_at value is upodated\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var encounter_uuid = pm.variables.get(\"multiple_encounters_discharged_at\");",
+									"    pm.expect(jsonData[\"discharged_at\"]).to.equal(encounter_uuid)",
+									"});",
+									"",
+									"// update encounter list to mark this encounter as closed",
+									"var encounters = JSON.parse(pm.environment.get(\"multiple_encounters_list\"));",
+									"var index = encounters.findIndex(e => e.uuid === pm.environment.get(\"multiple_encounters_encounter_uuid\"));",
+									"if (index > -1) {",
+									"    encounters[index].open = false;",
+									"    pm.environment.set(\"multiple_encounters_list\", JSON.stringify(encounters));",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{system_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"discharged_at\": \"{{multiple_encounters_discharged_at}}\"\n}\n"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-encounters-path}}/v1/encounter/{{multiple_encounters_encounter_uuid}}",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-encounters-path}}",
+								"v1",
+								"encounter",
+								"{{multiple_encounters_encounter_uuid}}"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"id": "ecd3e56a-afa4-4dc7-9f0c-e0f8d869b51b",
+						"type": "text/javascript",
+						"exec": [
+							""
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"id": "26ac6fad-638d-48f1-af02-a95b545e7f2e",
+						"type": "text/javascript",
+						"exec": [
+							""
+						]
+					}
+				}
+			],
+			"protocolProfileBehavior": {}
+		},
+		{
+			"name": "Accept Wolrab Terms and Conditions",
+			"item": [
+				{
+					"name": "Get Wolrab clinician JWT from janitor",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "9b52ece0-60ad-4d22-a121-eac7e2ff566b",
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Clinician jwt_token\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property(\"access_token\");",
+									"});",
+									"pm.environment.set(\"wolrab_jwt_token\", pm.response.json().access_token);",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "password",
+									"value": "Pass@word1!",
+									"type": "string"
+								},
+								{
+									"key": "username",
+									"value": "wolrab@mail.com",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-janitor-path}}/v1/clinician/jwt",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-janitor-path}}",
+								"v1",
+								"clinician",
+								"jwt"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get super clinician Wolrab details",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "24642d91-b5ed-41eb-a459-2bd597e57f19",
+								"exec": [
+									"",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"var jsonData = pm.response.json();",
+									"pm.environment.set(\"wolrab_uuid\", jsonData.uuid);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{wolrab_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/clinician?email=wolrab@mail.com",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"clinician"
+							],
+							"query": [
+								{
+									"key": "email",
+									"value": "wolrab@mail.com"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Accept super clinician's terms agreement",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "f000e891-80cb-4cf5-ab8f-2437bfb3a849",
+								"exec": [
+									"pm.test(\"Accept terms agreement Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{wolrab_jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"product_name\": \"SEND\",\n\t\"version\": 1\n}"
+						},
+						"url": {
+							"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/clinician/{{wolrab_uuid}}/terms_agreement",
+							"protocol": "https",
+							"host": [
+								"{{host_url}}"
+							],
+							"path": [
+								"{{dhos-services-path}}",
+								"v1",
+								"clinician",
+								"{{wolrab_uuid}}",
+								"terms_agreement"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"protocolProfileBehavior": {}
+		},
+		{
+			"name": "Create discharged patient ",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"id": "33fbde29-029a-4f1e-98d0-e0b32486e1bd",
+						"exec": [
+							"const moment = require('moment');",
+							"let timeStamp = moment().valueOf().toString();",
+							"let unique_id = _.range(7).map(i => _.sample(\"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")).join('');",
+							"",
+							"let firstName = \"PMPAT\";",
+							"let lastName = `PA${unique_id}`;",
+							"let hospital_number = timeStamp.slice(1);",
+							"let nhs_number = timeStamp.slice(3);",
+							"function randomDate(start, end) {",
+							"  var date = new Date(+start + Math.random() * (end - start));",
+							"  return date;",
+							"}",
+							"var date1 = new Date(1970,01,01);",
+							"var date2 = new Date(1998,01,01);",
+							"var date = randomDate(date1,date2);",
+							"var dob = date.getFullYear() +'-'+(date.getMonth() + 1)+'-'+date.getDate();",
+							"",
+							"var location_uuid = pm.environment.get(\"location_uuid\");",
+							"var patientBarcode = `${location_uuid}±${hospital_number}±${nhs_number}±mist±tdwst±12/12/1987±M`;",
+							"var mismatchedWard_patientBarcode = `W1±${hospital_number}±${nhs_number}±mist±tdwst±12/12/1987±M`;",
+							"var malformed_patientBarcode = `${location_uuid}_${hospital_number}_${nhs_number}_mist_tdwst_12/12/1987_M`;",
+							"pm.environment.set(\"discharged_patient_firstName\", firstName);",
+							"pm.environment.set(\"discharged_patient_lastName\", lastName);",
+							"pm.environment.set(\"discharged_patient_hospitalNumber\", hospital_number);",
+							"pm.environment.set(\"discharged_patient_nhsNumber\", nhs_number);",
+							"pm.environment.set(\"discharged_dob\", dob);",
+							"pm.environment.set(\"discharged_patientBarcode\", patientBarcode);",
+							"// pm.environment.set(\"malformed_patientBarcode\", malformed_patientBarcode);",
+							"// pm.environment.set(\"mismatchedWard_patientBarcode\", mismatchedWard_patientBarcode);",
+							"pm.environment.set(\"discharged_patientFullName\", `${firstName} ${lastName}`);"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"id": "1d9aacaa-84f8-451f-b47b-06d06348c8c5",
+						"exec": [
+							"pm.test(\"Create patient Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Patient uuid\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property(\"uuid\");",
+							"    pm.expect(jsonData.uuid).not.eql(null);",
+							"});",
+							"",
+							"",
+							"pm.environment.set(\"discharged_patient_uuid\", pm.response.json().uuid);",
+							"pm.environment.set(\"discharged_patient_hospitalNumber\", pm.response.json().hospital_number);",
+							"pm.environment.set(\"discharged_patient_record_uuid\", pm.response.json().record.uuid);",
+							"pm.environment.set(\"discharged_dh_product_uuid\", pm.response.json().dh_products[0].uuid);",
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{system_jwt_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"first_name\": \"{{discharged_patient_firstName}}\",\n    \"last_name\": \"{{discharged_patient_lastName}}\",\n    \"hospital_number\": \"{{discharged_patient_hospitalNumber}}\",\n    \"allowed_to_text\": false,\n    \"record\": {},\n    \"dob\":\"{{discharged_dob}}\",\n    \"nhs_number\": \"{{discharged_patient_nhsNumber}}\",\n    \"dh_products\": [\n        {\n            \"product_name\": \"SEND\",\n            \"opened_date\": \"2019-01-9\"\n        }\n    ]\n}"
+				},
+				"url": {
+					"raw": "https://{{host_url}}/{{dhos-services-path}}/v1/patient?type=SEND&product_name=SEND",
+					"protocol": "https",
+					"host": [
+						"{{host_url}}"
+					],
+					"path": [
+						"{{dhos-services-path}}",
+						"v1",
+						"patient"
+					],
+					"query": [
+						{
+							"key": "type",
+							"value": "SEND"
+						},
+						{
+							"key": "product_name",
+							"value": "SEND"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Create new encounter for discharged patient",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"id": "7e934af4-32ed-48b1-aa1b-9758bff10a59",
+						"exec": [
+							"var date = new Date().toISOString();",
+							"pm.environment.set(\"discharged_at\", date);"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"id": "53ac5373-7451-43f5-9d56-2b27f87fa5ec",
+						"exec": [
+							"pm.test(\"Create encounter for a patient Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Encounter uuid\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property(\"uuid\");",
+							"    pm.expect(jsonData.uuid).not.eql(null);",
+							"});",
+							"",
+							"pm.environment.set(\"discharged_encounter_uuid\", pm.response.json().uuid);",
+							"",
+							"// clear all environment variable",
+							"pm.environment.unset(\"system_jwt_token\");",
+							"pm.environment.unset(\"standardClinician_jwt_token\");",
+							"pm.environment.unset(\"temporaryClinician_jwt_token\");",
+							"pm.environment.unset(\"administrator_jwt_token\");",
+							"pm.environment.unset(\"superClinician_jwt_token\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{system_jwt_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"encounter_type\": \"INPATIENT\",\n    \"admitted_at\": \"{{admitted_at}}\",\n    \"location_uuid\": \"{{location_uuid}}\",\n    \"patient_record_uuid\": \"{{discharged_patient_record_uuid}}\",\n    \"dh_product_uuid\": \"{{discharged_dh_product_uuid}}\",\n    \"discharged_at\":\"{{discharged_at}}\",\n    \"score_system\": \"news2\"\n}\n"
+				},
+				"url": {
+					"raw": "https://{{host_url}}/{{dhos-encounters-path}}/v1/encounter",
+					"protocol": "https",
+					"host": [
+						"{{host_url}}"
+					],
+					"path": [
+						"{{dhos-encounters-path}}",
+						"v1",
+						"encounter"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"protocolProfileBehavior": {}
+}
